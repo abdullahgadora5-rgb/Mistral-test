@@ -1,6 +1,7 @@
 import React from "react";
 import {
   AbsoluteFill,
+  Loop,
   OffthreadVideo,
   interpolate,
   spring,
@@ -26,12 +27,14 @@ export const LoopBg: React.FC<{ name: string; opacity?: number; speed?: number }
   speed = 1,
 }) => (
   <AbsoluteFill style={{ opacity }}>
-    <OffthreadVideo
-      muted
-      src={staticFile(`loops/${name}.mp4`)}
-      playbackRate={speed}
-      style={{ width: "100%", height: "100%", objectFit: "cover" }}
-    />
+    <Loop durationInFrames={150}>
+      <OffthreadVideo
+        muted
+        src={staticFile(`loops/${name}.mp4`)}
+        playbackRate={speed}
+        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+      />
+    </Loop>
   </AbsoluteFill>
 );
 

@@ -231,3 +231,71 @@ export const L8: React.FC = () => {
     </Shell>
   );
 };
+
+/* L9 — anaphase: chromatids pulled to poles, camera dolly (seamless pulse) */
+export const L9: React.FC = () => {
+  const f = useCurrentFrame();
+  const t = 0.5 + Math.sin((f / 150) * Math.PI * 2 - Math.PI / 2) * 0.5;
+  const split = t;
+  const sep = interpolate(t, [0, 1], [0.15, 1.6]);
+  const chroms: [number, number, number][] = [
+    [0, 0.8, 0.45],
+    [0, 0.28, -0.42],
+    [0, -0.28, 0.42],
+    [0, -0.8, -0.45],
+  ];
+  return (
+    <Shell>
+      <group scale={2.7}>
+        <CellMembrane r={1.5} opacity={0.13} />
+        <group position={[-2.4, 0, 0]}>
+          <Centriole />
+          <Centriole />
+        </group>
+        <group position={[2.4, 0, 0]} rotation={[0, 0, Math.PI]}>
+          <Centriole />
+          <Centriole />
+        </group>
+        {chroms.map((p, i) => (
+          <group key={i} position={[0, p[1], p[2]]} rotation={[0.12 * (i - 1.5), 0, Math.PI / 2]}>
+            <Chromosome condense={1} split={split} size={0.9} color={i % 2 ? "#F59E0B" : "#FBBF24"} />
+          </group>
+        ))}
+        {chroms.map((p, i) => (
+          <React.Fragment key={`f${i}`}>
+            <Fiber a={[-2.4, 0, 0]} b={[-sep * 0.9, p[1], p[2]]} color="#FBBF24" r={0.012} />
+            <Fiber a={[2.4, 0, 0]} b={[sep * 0.9, p[1], p[2]]} color="#FBBF24" r={0.012} />
+          </React.Fragment>
+        ))}
+      </group>
+      <Particles n={50} spread={10} />
+      <Rig pos={[0.4, 0.7, 8.6 - t * 1.6]} look={[0, 0, 0]} />
+    </Shell>
+  );
+};
+
+/* L10 — four haploid cells breathing apart, camera orbit (seamless) */
+export const L10: React.FC = () => {
+  const f = useCurrentFrame();
+  const ang = (f / 150) * Math.PI * 2;
+  const spread = 2.2 + Math.sin((f / 150) * Math.PI * 2) * 0.5;
+  const pos: [number, number, number][] = [
+    [-spread, spread * 0.55, 0],
+    [spread, spread * 0.55, 0],
+    [-spread, -spread * 0.55, 0],
+    [spread, -spread * 0.55, 0],
+  ];
+  return (
+    <Shell>
+      {pos.map((p, i) => (
+        <group key={i} position={p}>
+          <CellMembrane r={0.95} color={i % 2 ? "#7C3AED" : "#22D3EE"} />
+          <Nucleus r={0.38} color={i % 2 ? "#22D3EE" : "#7C3AED"} />
+          <Organelles n={3} spread={0.3} />
+        </group>
+      ))}
+      <Particles n={55} spread={9} />
+      <Rig pos={[Math.sin(ang) * 8.4, 1.1, Math.cos(ang) * 8.4]} />
+    </Shell>
+  );
+};

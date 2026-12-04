@@ -242,6 +242,28 @@ export const StageCell: React.FC<{
           ))}
         </g>
       )}
+
+      {/* ---- teaching annotations ---- */}
+      {stage === "prophase" && t > 0.55 && (
+        <text x={0} y={-250} textAnchor="middle" fill={DIM} fontSize={27} fontFamily={theme.fonts.body} opacity={e(0.55, 0.8)}>
+          nuclear envelope dissolves
+        </text>
+      )}
+      {stage === "metaphase" && t > 0.55 && (
+        <g opacity={e(0.55, 0.85)}>
+          <text x={-335} y={8} fill={AM} fontSize={26} fontFamily={theme.fonts.body}>metaphase</text>
+          <text x={-335} y={40} fill={AM} fontSize={26} fontFamily={theme.fonts.body}>plate</text>
+          <line x1={-250} y1={0} x2={-42} y2={0} stroke={AM} strokeWidth={2.5} strokeDasharray="8 8" opacity={0.8} />
+          <text x={150} y={-210} fill={DIM} fontSize={26} fontFamily={theme.fonts.body}>centromere</text>
+          <line x1={150} y1={-198} x2={22} y2={-150} stroke={DIM} strokeWidth={2.5} opacity={0.7} />
+          <text x={120} y={215} fill={CY} fontSize={26} fontFamily={theme.fonts.body}>spindle fibers from poles</text>
+        </g>
+      )}
+      {stage === "anaphase" && t > 0.5 && (
+        <text x={0} y={-250} textAnchor="middle" fill={AM} fontSize={27} fontFamily={theme.fonts.body} opacity={e(0.5, 0.8)}>
+          chromatids pulled to opposite poles
+        </text>
+      )}
     </svg>
   );
 };

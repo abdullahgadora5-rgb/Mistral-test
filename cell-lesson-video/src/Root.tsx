@@ -2,7 +2,8 @@ import React from "react";
 import { AbsoluteFill, Audio, Composition, Sequence, staticFile } from "remotion";
 import { theme, DURATION } from "./theme";
 import { Grade, Grain, Vignette, ProgressBar } from "./components/Overlays";
-import { L1, L2, L3, L4, L5, L6, L7, L8 } from "./three/loops";
+import { Voiceover } from "./voice";
+import { L1, L2, L3, L4, L5, L6, L7, L8, L9, L10 } from "./three/loops";
 import { TitleScene, CellBasicsScene, MitoDefScene, TwoJobsScene, CycleOverviewScene, StageScene, MitoReviewScene } from "./scenes_a";
 import {
   MeioDefScene,
@@ -16,8 +17,9 @@ import {
   OutroScene,
 } from "./scenes_b";
 
+/* v2 tight cut — 33,900 frames ≈ 18.8 min */
 export const CUTS = [
-  1800, 5400, 9000, 11700, 13500, 16200, 18900, 21600, 24300, 27000, 30600, 35100, 37800, 40500, 44100, 47700, 51300, 54000, 56700,
+  1200, 3300, 4950, 6600, 7800, 9450, 11100, 12750, 14400, 16050, 17850, 19950, 21600, 23250, 25350, 27450, 29550, 31200, 33150,
 ];
 
 const Sfx: React.FC = () => (
@@ -35,7 +37,7 @@ const Sfx: React.FC = () => (
         </Sequence>
       </React.Fragment>
     ))}
-    {[26700, 56400].map((f) => (
+    {[16050, 33150].map((f) => (
       <Sequence key={`ch${f}`} from={f}>
         <Audio src={staticFile("sfx/chime.wav")} volume={0.4} />
       </Sequence>
@@ -46,22 +48,22 @@ const Sfx: React.FC = () => (
 const Main: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: theme.colors.bg }}>
-      <Sequence from={0} durationInFrames={1800} name="01-Title">
+      <Sequence from={0} durationInFrames={1200} name="01-Title">
         <TitleScene />
       </Sequence>
-      <Sequence from={1800} durationInFrames={3600} name="02-CellBasics">
+      <Sequence from={1200} durationInFrames={2100} name="02-CellBasics">
         <CellBasicsScene />
       </Sequence>
-      <Sequence from={5400} durationInFrames={3600} name="03-MitosisDefinition">
+      <Sequence from={3300} durationInFrames={1650} name="03-MitosisDefinition">
         <MitoDefScene />
       </Sequence>
-      <Sequence from={9000} durationInFrames={2700} name="04-TwoJobs">
+      <Sequence from={4950} durationInFrames={1650} name="04-TwoJobs">
         <TwoJobsScene />
       </Sequence>
-      <Sequence from={11700} durationInFrames={1800} name="05-Roadmap">
+      <Sequence from={6600} durationInFrames={1200} name="05-Roadmap">
         <CycleOverviewScene />
       </Sequence>
-      <Sequence from={13500} durationInFrames={2700} name="06-Interphase">
+      <Sequence from={7800} durationInFrames={1650} name="06-Interphase">
         <StageScene num="05" stage="interphase" title="Interphase" tagline="prepare & copy" loop="l3"
           bullets={[
             "The cell prepares for division — it is NOT dividing yet",
@@ -72,7 +74,7 @@ const Main: React.FC = () => {
           ]}
         />
       </Sequence>
-      <Sequence from={16200} durationInFrames={2700} name="07-Prophase">
+      <Sequence from={9450} durationInFrames={1650} name="07-Prophase">
         <StageScene num="06" stage="prophase" title="Prophase" tagline="pack & aim" loop="l4"
           bullets={[
             "Chromosomes continue to condense — DNA packs into tight X shapes",
@@ -82,7 +84,7 @@ const Main: React.FC = () => {
           ]}
         />
       </Sequence>
-      <Sequence from={18900} durationInFrames={2700} name="08-Metaphase">
+      <Sequence from={11100} durationInFrames={1650} name="08-Metaphase">
         <StageScene num="07" stage="metaphase" title="Metaphase" tagline="line up" loop="l5"
           bullets={[
             "The cell prepares the chromosomes for division",
@@ -92,8 +94,8 @@ const Main: React.FC = () => {
           ]}
         />
       </Sequence>
-      <Sequence from={21600} durationInFrames={2700} name="09-Anaphase">
-        <StageScene num="08" stage="anaphase" title="Anaphase" tagline="pull apart" loop="l5"
+      <Sequence from={12750} durationInFrames={1650} name="09-Anaphase">
+        <StageScene num="08" stage="anaphase" title="Anaphase" tagline="pull apart" loop="l9"
           bullets={[
             "The chromosomes divide",
             "Spindle fibers pull the chromosomes apart toward the poles",
@@ -102,7 +104,7 @@ const Main: React.FC = () => {
           ]}
         />
       </Sequence>
-      <Sequence from={24300} durationInFrames={2700} name="10-Telophase">
+      <Sequence from={14400} durationInFrames={1650} name="10-Telophase">
         <StageScene num="09" stage="telophase" title="Telophase" tagline="two cells emerge" loop="l6" plantSplit
           bullets={[
             "The cytoplasm divides",
@@ -112,40 +114,41 @@ const Main: React.FC = () => {
           ]}
         />
       </Sequence>
-      <Sequence from={27000} durationInFrames={3600} name="11-MitosisReview">
+      <Sequence from={16050} durationInFrames={1800} name="11-MitosisReview">
         <MitoReviewScene />
       </Sequence>
-      <Sequence from={30600} durationInFrames={4500} name="12-MeiosisDefinition">
+      <Sequence from={17850} durationInFrames={2100} name="12-MeiosisDefinition">
         <MeioDefScene />
       </Sequence>
-      <Sequence from={35100} durationInFrames={2700} name="13-Spermatogenesis">
+      <Sequence from={19950} durationInFrames={1650} name="13-Spermatogenesis">
         <SpermatogenesisScene />
       </Sequence>
-      <Sequence from={37800} durationInFrames={2700} name="14-Homologous">
+      <Sequence from={21600} durationInFrames={1650} name="14-Homologous">
         <HomologousScene />
       </Sequence>
-      <Sequence from={40500} durationInFrames={3600} name="15-ProphaseI">
+      <Sequence from={23250} durationInFrames={2100} name="15-ProphaseI">
         <ProphaseOneScene />
       </Sequence>
-      <Sequence from={44100} durationInFrames={3600} name="16-MeiosisI">
+      <Sequence from={25350} durationInFrames={2100} name="16-MeiosisI">
         <MeiosisOneScene />
       </Sequence>
-      <Sequence from={47700} durationInFrames={3600} name="17-MeiosisII">
+      <Sequence from={27450} durationInFrames={2100} name="17-MeiosisII">
         <MeiosisTwoScene />
       </Sequence>
-      <Sequence from={51300} durationInFrames={2700} name="18-Fertilization">
+      <Sequence from={29550} durationInFrames={1650} name="18-Fertilization">
         <FertilizationScene />
       </Sequence>
-      <Sequence from={54000} durationInFrames={2700} name="19-Showdown">
+      <Sequence from={31200} durationInFrames={1950} name="19-Showdown">
         <ShowdownScene />
       </Sequence>
-      <Sequence from={56700} durationInFrames={900} name="20-Outro">
+      <Sequence from={33150} durationInFrames={750} name="20-Outro">
         <OutroScene />
       </Sequence>
       <Grade />
       <Grain />
       <Vignette />
       <ProgressBar />
+      <Voiceover />
       <Sfx />
       <Audio src={staticFile("sfx/music_loop.wav")} volume={0.16} loop />
     </AbsoluteFill>
@@ -164,6 +167,8 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="L6" component={L6} durationInFrames={150} fps={30} width={1920} height={1080} />
       <Composition id="L7" component={L7} durationInFrames={150} fps={30} width={1920} height={1080} />
       <Composition id="L8" component={L8} durationInFrames={150} fps={30} width={1920} height={1080} />
+      <Composition id="L9" component={L9} durationInFrames={150} fps={30} width={1920} height={1080} />
+      <Composition id="L10" component={L10} durationInFrames={150} fps={30} width={1920} height={1080} />
     </>
   );
 };

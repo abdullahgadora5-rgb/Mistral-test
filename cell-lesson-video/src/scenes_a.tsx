@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { theme } from "./theme";
-import { Chapter, Big, Bullets, Quiz, LoopBg, Fade, StagePill } from "./chrome";
+import { Chapter, Big, Bullets, Quiz, LoopBg, StagePill } from "./chrome";
 import { StageCell, XChromo, Chromatin } from "./diagrams";
 
 const TX = theme.colors.text;
@@ -11,6 +11,17 @@ const VI = theme.colors.primary;
 const AM = theme.colors.amber;
 const GN = theme.colors.green;
 const PK = theme.colors.pink;
+
+/* ============================ BeatOp — fast crossfade beat wrapper (v2) ============================ */
+/* in 18f / out 16f — keeps transitions snappy, no dead air */
+export const BeatOp: React.FC<{ from: number; to: number; children: React.ReactNode }> = ({ from, to, children }) => {
+  const frame = useCurrentFrame();
+  const op = interpolate(frame, [from, from + 18, to - 16, to], [0, 1, 1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  return <div style={{ opacity: op, width: "100%" }}>{children}</div>;
+};
 
 /* glass panel */
 export const Panel: React.FC<{
@@ -39,29 +50,24 @@ export const Panel: React.FC<{
   );
 };
 
-const progress = (a: number, b: number) => {
-  const f = useCurrentFrame();
-  return interpolate(f, [a, b], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-};
-
-/* ================================= 01 TITLE ================================= */
+/* ================================= 01 TITLE (1200f) ================================= */
 export const TitleScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
-  const pT = spring({ frame: frame - 30, fps, config: theme.spring.smooth });
+  const { fps } = useVideoConfig();
+  const pT = spring({ frame: frame - 14, fps, config: theme.spring.smooth });
   const agenda = ["MITOSIS — 5 stages", "CYTOKINESIS", "MEIOSIS I & II", "FERTILIZATION", "REVIEW QUIZ"];
-  const out = interpolate(frame, [durationInFrames - 30, durationInFrames - 6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const out = interpolate(frame, [1166, 1192], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <AbsoluteFill>
       <LoopBg name="l1" opacity={0.95} />
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, rgba(5,6,12,0.25) 0%, rgba(5,6,12,0.85) 100%)" }} />
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", opacity: 1 - out }}>
-        <div style={{ fontFamily: theme.fonts.display, fontWeight: 700, fontSize: 30, color: CY, letterSpacing: "0.35em", opacity: spring({ frame: frame - 16, fps }) }}>
+        <div style={{ fontFamily: theme.fonts.display, fontWeight: 700, fontSize: 30, color: CY, letterSpacing: "0.35em", opacity: spring({ frame: frame - 8, fps }) }}>
           THE COMPLETE VISUAL LESSON
         </div>
         <div style={{ display: "flex", gap: 26, marginTop: 18 }}>
           {"CELL DIVISION".split("").map((c, i) => {
-            const sp = spring({ frame: frame - 30 - i * 3.2, fps, config: theme.spring.bouncy });
+            const sp = spring({ frame: frame - 20 - i * 2.4, fps, config: theme.spring.bouncy });
             return (
               <span
                 key={i}
@@ -88,7 +94,7 @@ export const TitleScene: React.FC = () => {
         </div>
         <div style={{ display: "flex", gap: 14, marginTop: 60, flexWrap: "wrap", justifyContent: "center", maxWidth: 1250 }}>
           {agenda.map((a, i) => {
-            const sp = spring({ frame: frame - 90 - i * 9, fps, config: theme.spring.snappy });
+            const sp = spring({ frame: frame - 60 - i * 5, fps, config: theme.spring.snappy });
             return (
               <div
                 key={a}
@@ -114,7 +120,7 @@ export const TitleScene: React.FC = () => {
   );
 };
 
-/* ================================= 02 CELL BASICS ================================= */
+/* ================================= 02 CELL BASICS (2100f) ================================= */
 const AnatomyCell: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -161,30 +167,28 @@ const AnatomyCell: React.FC = () => {
 export const CellBasicsScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const why = frame > 620;
   const spW = (d: number) => spring({ frame: frame - d, fps, config: theme.spring.bouncy });
-  const chromoT = interpolate(frame, [1750, 1950], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const chromoBack = interpolate(frame, [2750, 2950], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const chromoT = interpolate(frame, [1550, 1660], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <AbsoluteFill>
       <LoopBg name="l1" opacity={0.4} />
       <Chapter num="01" title="The Cell" sub="before we divide anything">
         {/* beat 1: statement */}
-        <div style={{ opacity: interpolate(frame, [30, 60, 560, 620], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
+        <BeatOp from={12} to={232}>
           <Big size={76}>
             Every living thing is <span style={{ color: CY }}>built from cells</span>
           </Big>
           <div style={{ marginTop: 24, fontFamily: theme.fonts.body, fontSize: 32, color: DIM }}>
             And every cell comes from a cell that divided.
           </div>
-        </div>
+        </BeatOp>
         {/* beat 2: anatomy */}
-        <div style={{ opacity: interpolate(frame, [620, 660, 1180, 1240], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
+        <BeatOp from={244} to={968}>
           <div style={{ fontFamily: theme.fonts.display, fontWeight: 700, fontSize: 46, color: TX, marginBottom: 10 }}>Meet a cell</div>
           <AnatomyCell />
-        </div>
+        </BeatOp>
         {/* beat 3: why divide */}
-        <div style={{ opacity: interpolate(frame, [1240, 1290, 1740, 1790], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
+        <BeatOp from={980} to={1438}>
           <div style={{ fontFamily: theme.fonts.display, fontWeight: 700, fontSize: 52, color: TX }}>Why do cells divide?</div>
           <div style={{ display: "flex", gap: 30, marginTop: 60 }}>
             {[
@@ -192,15 +196,15 @@ export const CellBasicsScene: React.FC = () => {
               ["REPAIR", "replace damaged cells", GN],
               ["REPRODUCTION", "make eggs & sperm", PK],
             ].map(([t, s, c], i) => (
-              <Panel key={t} delay={1290 + i * 14 - 1240} style={{ width: 430, textAlign: "center" }}>
-                <div style={{ fontFamily: theme.fonts.display, fontWeight: 700, fontSize: 40, color: c }}>{t}</div>
+              <Panel key={t} delay={1000 + i * 10 - 980} style={{ width: 430, textAlign: "center" }}>
+                <div style={{ fontFamily: theme.fonts.display, fontWeight: 700, fontSize: 40, color: String(c) }}>{t}</div>
                 <div style={{ fontFamily: theme.fonts.body, fontSize: 27, color: DIM, marginTop: 12 }}>{s}</div>
               </Panel>
             ))}
           </div>
-        </div>
+        </BeatOp>
         {/* beat 4: chromosomes */}
-        <div style={{ opacity: interpolate(frame, [1790, 1840], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) * chromoBack }}>
+        <BeatOp from={1450} to={2085}>
           <div style={{ display: "flex", alignItems: "center", gap: 60 }}>
             <svg viewBox="-160 -160 320 320" style={{ width: 400, height: 400, flexShrink: 0 }}>
               <Chromatin x={0} y={0} s={1.6} opacity={1 - chromoT} />
@@ -214,25 +218,25 @@ export const CellBasicsScene: React.FC = () => {
                 Tight, tidy X-shaped bundles — the form DNA takes when a cell gets ready to divide.
               </div>
               <div style={{ marginTop: 30 }}>
-                <Bullets items={["Human body cells hold 46 chromosomes", "Chromosomes carry the genes that make you, you"]} delay={2000 - 1790} color={AM} />
+                <Bullets items={["Human body cells hold 46 chromosomes", "Chromosomes carry the genes that make you, you"]} delay={200} color={AM} per={8} />
               </div>
             </div>
           </div>
-        </div>
+        </BeatOp>
       </Chapter>
     </AbsoluteFill>
   );
 };
 
-/* ================================= 03 MITOSIS DEFINITION ================================= */
+/* ================================= 03 MITOSIS DEFINITION (1650f) ================================= */
 export const MitoDefScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const half = frame > 1800;
+  const half = frame > 790;
   return (
     <AbsoluteFill>
       <LoopBg name={half ? "l2" : "l1"} opacity={half ? 0.55 : 0.4} />
       <Chapter num="02" title="Mitosis" color={CY} sub="the copy machine">
-        <div style={{ opacity: interpolate(frame, [30, 60, 1740, 1800], [0, 1, 1, 0.15], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
+        <BeatOp from={12} to={768}>
           <Big size={88}>
             1 parent cell → <span style={{ color: CY }}>2 identical</span> daughter cells
           </Big>
@@ -243,44 +247,45 @@ export const MitoDefScene: React.FC = () => {
                 "The daughters are identical to one another — and to the original parent",
                 "This is how you grow, and how cuts heal",
               ]}
-              delay={60}
+              delay={30}
               size={36}
               color={CY}
+              per={8}
             />
           </div>
-        </div>
-        <div style={{ opacity: interpolate(frame, [1800, 1860], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
-          <Big size={70}>
+        </BeatOp>
+        <BeatOp from={790} to={1630}>
+          <Big size={70} delay={800}>
             What actually divides? First the <span style={{ color: AM }}>nucleus</span> — the DNA
           </Big>
           <div style={{ marginTop: 40, display: "flex", gap: 24 }}>
-            <Panel delay={1860} style={{ flex: 1 }}>
+            <Panel delay={840} style={{ flex: 1 }}>
               <div style={{ fontFamily: theme.fonts.display, fontWeight: 700, fontSize: 36, color: AM }}>MITOSIS (nuclear division)</div>
               <div style={{ fontFamily: theme.fonts.body, fontSize: 30, color: DIM, marginTop: 10 }}>Dividing up the genetic material — the DNA</div>
             </Panel>
-            <Panel delay={1890} dir={1} style={{ flex: 1 }}>
+            <Panel delay={870} dir={1} style={{ flex: 1 }}>
               <div style={{ fontFamily: theme.fonts.display, fontWeight: 700, fontSize: 36, color: PK }}>…then the cytoplasm splits too</div>
               <div style={{ fontFamily: theme.fonts.body, fontSize: 30, color: DIM, marginTop: 10 }}>That second step is called cytokinesis → next chapter</div>
             </Panel>
           </div>
-        </div>
+        </BeatOp>
       </Chapter>
     </AbsoluteFill>
   );
 };
 
-/* ================================= 04 TWO JOBS ================================= */
+/* ================================= 04 TWO JOBS (1650f) ================================= */
 export const TwoJobsScene: React.FC = () => {
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill>
       <LoopBg name="l3" opacity={0.35} />
       <Chapter num="03" title="Two Jobs" color={AM} sub="nucleus first, cytoplasm second">
-        <Big size={64} delay={20}>
+        <Big size={64} delay={16}>
           Cell division is <span style={{ color: AM }}>two separate jobs</span>
         </Big>
         <div style={{ display: "flex", gap: 28, marginTop: 50 }}>
-          <Panel delay={50} dir={-1} style={{ flex: 1.1 }}>
+          <Panel delay={36} dir={-1} style={{ flex: 1.1 }}>
             <div style={{ fontFamily: theme.fonts.display, fontWeight: 700, fontSize: 42, color: CY }}>1 · MITOSIS</div>
             <div style={{ fontFamily: theme.fonts.body, fontSize: 30, color: TX, marginTop: 14 }}>Nuclear division</div>
             <div style={{ fontFamily: theme.fonts.body, fontSize: 28, color: DIM, marginTop: 8 }}>Dividing up the genetic material (DNA)</div>
@@ -289,7 +294,7 @@ export const TwoJobsScene: React.FC = () => {
               <text y={150} textAnchor="middle" fill={AM} fontSize={24} fontFamily={theme.fonts.body}>DNA → copied → sorted</text>
             </svg>
           </Panel>
-          <Panel delay={90} dir={1} style={{ flex: 1.1 }}>
+          <Panel delay={56} dir={1} style={{ flex: 1.1 }}>
             <div style={{ fontFamily: theme.fonts.display, fontWeight: 700, fontSize: 42, color: PK }}>2 · CYTOKINESIS</div>
             <div style={{ fontFamily: theme.fonts.body, fontSize: 30, color: TX, marginTop: 14 }}>Cytoplasmic division</div>
             <div style={{ fontFamily: theme.fonts.body, fontSize: 28, color: DIM, marginTop: 8 }}>Usually between late anaphase and the end of telophase</div>
@@ -309,12 +314,26 @@ export const TwoJobsScene: React.FC = () => {
             </div>
           </Panel>
         </div>
+        <div
+          style={{
+            marginTop: 40,
+            fontFamily: theme.fonts.display,
+            fontWeight: 700,
+            fontSize: 34,
+            color: TX,
+            textAlign: "center",
+            opacity: interpolate(frame, [900, 940], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+            transform: `translateY(${interpolate(frame, [900, 950], [26, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}px)`,
+          }}
+        >
+          <span style={{ color: CY }}>mitosis</span> + <span style={{ color: PK }}>cytokinesis</span> = one complete cell division
+        </div>
       </Chapter>
     </AbsoluteFill>
   );
 };
 
-/* ================================= 05 CYCLE OVERVIEW ================================= */
+/* ================================= 05 CYCLE OVERVIEW (1200f) ================================= */
 export const CycleOverviewScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -329,12 +348,12 @@ export const CycleOverviewScene: React.FC = () => {
     <AbsoluteFill>
       <LoopBg name="l4" opacity={0.4} />
       <Chapter num="04" title="The Roadmap" color={VI} sub="one division, five stages">
-        <Big size={66} delay={16}>
+        <Big size={66} delay={12}>
           Mitosis in <span style={{ color: VI }}>five stages</span>
         </Big>
         <div style={{ display: "flex", alignItems: "center", gap: 18, marginTop: 90 }}>
           {stages.map(([name, s, c], i) => {
-            const p = spring({ frame: frame - 60 - i * 16, fps, config: theme.spring.bouncy });
+            const p = spring({ frame: frame - 34 - i * 7, fps, config: theme.spring.bouncy });
             return (
               <React.Fragment key={name}>
                 {i > 0 && (
@@ -353,22 +372,22 @@ export const CycleOverviewScene: React.FC = () => {
                     boxShadow: `0 0 ${30 * p}px ${c}22`,
                   }}
                 >
-                  <div style={{ fontFamily: theme.fonts.display, fontWeight: 700, fontSize: 33, color: c }}>{name}</div>
+                  <div style={{ fontFamily: theme.fonts.display, fontWeight: 700, fontSize: 33, color: String(c) }}>{name}</div>
                   <div style={{ fontFamily: theme.fonts.body, fontSize: 24, color: DIM, marginTop: 8 }}>{s}</div>
                 </div>
               </React.Fragment>
             );
           })}
         </div>
-        <div style={{ marginTop: 70, opacity: interpolate(frame, [180, 210], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
-          <Bullets items={["Interphase = preparation: the cell is NOT dividing yet, it is getting ready", "Then four stages of division: prophase → metaphase → anaphase → telophase"]} delay={186} size={32} color={VI} />
+        <div style={{ marginTop: 70 }}>
+          <Bullets items={["Interphase = preparation: the cell is NOT dividing yet, it is getting ready", "Then four stages of division: prophase → metaphase → anaphase → telophase"]} delay={80} size={32} color={VI} per={8} />
         </div>
       </Chapter>
     </AbsoluteFill>
   );
 };
 
-/* ================================= 06-10 STAGE SCENES ================================= */
+/* ================================= 06-10 STAGE SCENES (1650f each) ================================= */
 export const StageScene: React.FC<{
   num: string;
   stage: "interphase" | "prophase" | "metaphase" | "anaphase" | "telophase";
@@ -379,9 +398,8 @@ export const StageScene: React.FC<{
   plantSplit?: boolean;
 }> = ({ num, stage, title, tagline, bullets, loop, plantSplit = false }) => {
   const frame = useCurrentFrame();
-  const t = interpolate(frame, [40, 200], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: theme.ease.inOut });
-  const tOut = interpolate(frame, [2440, 2560], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const local = (frame - 1790) as number;
+  const t = interpolate(frame, [12, 85], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: theme.ease.inOut });
+  const tOut = interpolate(frame, [1590, 1635], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <AbsoluteFill>
       <LoopBg name={loop} opacity={0.32} />
@@ -400,41 +418,37 @@ export const StageScene: React.FC<{
             )}
           </div>
           <div style={{ flex: 1 }}>
-            <StagePill label={title.toUpperCase()} delay={10} big color={CY} />
+            <StagePill label={title.toUpperCase()} delay={8} big color={CY} />
             <div style={{ marginTop: 34 }}>
-              <Bullets items={bullets} delay={40} size={34} color={AM} per={16} />
+              <Bullets items={bullets} delay={26} size={34} color={AM} per={8} />
             </div>
           </div>
         </div>
-        {/* plant vs animal note for late stages */}
-        {plantSplit && local > 0 && null}
       </Chapter>
     </AbsoluteFill>
   );
 };
 
-/* ================================= 11 MITOSIS REVIEW ================================= */
+/* ================================= 11 MITOSIS REVIEW (1800f) ================================= */
 export const MitoReviewScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sp = (d: number) => spring({ frame: frame - d, fps, config: theme.spring.bouncy });
-  const half = frame > 1750;
-  const quizAt = 2350;
   return (
     <AbsoluteFill>
       <LoopBg name="l6" opacity={0.35} />
       <Chapter num="06" title="Mitosis — Review" color={GN} sub="outcome + plant vs animal">
-        <div style={{ opacity: interpolate(frame, [30, 60, 1690, 1750], [0, 1, 1, 0.12], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
-          <Big size={72} delay={24}>
+        <BeatOp from={12} to={668}>
+          <Big size={72} delay={20}>
             The outcome: <span style={{ color: GN }}>same chromosome number, every time</span>
           </Big>
           <div style={{ display: "flex", alignItems: "center", gap: 44, marginTop: 60 }}>
-            <Panel delay={60} style={{ textAlign: "center", padding: "30px 50px" }}>
+            <Panel delay={40} style={{ textAlign: "center", padding: "30px 50px" }}>
               <div style={{ fontFamily: theme.fonts.display, fontWeight: 700, fontSize: 74, color: CY }}>2n</div>
               <div style={{ fontFamily: theme.fonts.body, fontSize: 24, color: DIM }}>parent</div>
             </Panel>
-            <div style={{ fontFamily: theme.fonts.display, fontSize: 70, color: TX, opacity: sp(90) }}>→</div>
-            <Panel delay={110} style={{ textAlign: "center", padding: "30px 50px" }}>
+            <div style={{ fontFamily: theme.fonts.display, fontSize: 70, color: TX, opacity: sp(60) }}>→</div>
+            <Panel delay={70} style={{ textAlign: "center", padding: "30px 50px" }}>
               <div style={{ fontFamily: theme.fonts.display, fontWeight: 700, fontSize: 74, color: GN }}>2n · 2n</div>
               <div style={{ fontFamily: theme.fonts.body, fontSize: 24, color: DIM }}>two identical daughters</div>
             </Panel>
@@ -445,13 +459,14 @@ export const MitoReviewScene: React.FC = () => {
                 "1 parent cell → 2 identical daughter cells",
                 "Chromosome number stays the same from one generation to the next",
               ]}
-              delay={140}
+              delay={100}
               size={33}
               color={GN}
+              per={8}
             />
           </div>
-        </div>
-        <div style={{ opacity: interpolate(frame, [1750, 1800], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
+        </BeatOp>
+        <BeatOp from={680} to={1230}>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16, width: 1560 }}>
             <div />
             <div style={{ fontFamily: theme.fonts.display, fontWeight: 700, fontSize: 34, color: CY, textAlign: "center" }}>PLANT CELL</div>
@@ -461,20 +476,20 @@ export const MitoReviewScene: React.FC = () => {
               ["Cytokinesis", "Cell plate formation", "Cleavage furrow", GN],
             ].map(([k, a, b, c], i) => (
               <React.Fragment key={k}>
-                <div style={{ fontFamily: theme.fonts.body, fontSize: 30, color: DIM, alignSelf: "center", opacity: sp(1820 + i * 16) }}>{k}</div>
-                <div style={{ border: `1.5px solid ${c}55`, background: `${c}11`, borderRadius: 14, padding: "22px 20px", textAlign: "center", fontFamily: theme.fonts.body, fontSize: 30, color: TX, opacity: sp(1820 + i * 16), transform: `scale(${interpolate(sp(1820 + i * 16), [0, 1], [0.9, 1])})` }}>{a}</div>
-                <div style={{ border: `1.5px solid ${c}55`, background: `${c}11`, borderRadius: 14, padding: "22px 20px", textAlign: "center", fontFamily: theme.fonts.body, fontSize: 30, color: TX, opacity: sp(1834 + i * 16), transform: `scale(${interpolate(sp(1834 + i * 16), [0, 1], [0.9, 1])})` }}>{b}</div>
+                <div style={{ fontFamily: theme.fonts.body, fontSize: 30, color: DIM, alignSelf: "center", opacity: sp(700 + i * 16) }}>{k}</div>
+                <div style={{ border: `1.5px solid ${c}55`, background: `${c}11`, borderRadius: 14, padding: "22px 20px", textAlign: "center", fontFamily: theme.fonts.body, fontSize: 30, color: TX, opacity: sp(700 + i * 16), transform: `scale(${interpolate(sp(700 + i * 16), [0, 1], [0.9, 1])})` }}>{a}</div>
+                <div style={{ border: `1.5px solid ${c}55`, background: `${c}11`, borderRadius: 14, padding: "22px 20px", textAlign: "center", fontFamily: theme.fonts.body, fontSize: 30, color: TX, opacity: sp(716 + i * 16), transform: `scale(${interpolate(sp(716 + i * 16), [0, 1], [0.9, 1])})` }}>{b}</div>
               </React.Fragment>
             ))}
           </div>
-        </div>
-        <div style={{ position: "absolute", inset: 0, opacity: interpolate(frame, [quizAt, quizAt + 30], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
+        </BeatOp>
+        <div style={{ position: "absolute", inset: 0, opacity: interpolate(frame, [1240, 1258], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
           <Quiz
             q="What forms when a PLANT cell divides its cytoplasm?"
             options={["A cleavage furrow", "A cell plate", "A new nucleus"]}
             answer={1}
             explain="Plants build a cell plate between the two nuclei. Animals use a cleavage furrow."
-            revealAt={quizAt + 130}
+            revealAt={1345}
           />
         </div>
       </Chapter>

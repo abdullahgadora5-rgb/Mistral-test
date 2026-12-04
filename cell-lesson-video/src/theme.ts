@@ -34,4 +34,5 @@ export const theme = {
 
 export const FPS = 30;
 
-export const DURATION = 57600; // 1920 s = 32 min at 30 fps
+// v2 — tight cut: ~18.8 min, dense content, fast transitions
+export const DURATION = 33900;
