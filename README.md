@@ -175,6 +175,8 @@ export OPENCODE_PASSWORD='replace-with-a-long-random-password'
 npm run telegram:opencode
 ```
 
+`.env.example` provides the same settings with the test chat allowlist prefilled. Replace its placeholders locally rather than committing real credentials.
+
 Optional configuration:
 
 - `OPENCODE_SERVER_URL`: OpenCode server root URL; defaults to `http://127.0.0.1:4096`.
