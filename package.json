@@ -7,7 +7,9 @@
     "mcp": "obscura mcp",
     "mcp:stealth": "obscura mcp --stealth",
     "serve": "obscura serve --mcp --port 9222",
-    "serve:stealth": "obscura serve --mcp --port 9222 --stealth"
+    "serve:stealth": "obscura serve --mcp --port 9222 --stealth",
+    "telegram:opencode": "node scripts/telegram-opencode-bot.js",
+    "test:telegram-opencode": "node --test scripts/telegram-opencode-bot.test.js"
   },
   "keywords": [
     "mcp",
